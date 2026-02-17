@@ -23,7 +23,7 @@ export default function Pagination({
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div className="text-sm text-slate-600">
+      <div className="text-sm text-slate-600 dark:text-slate-300">
         {totalCount === 0 ? (
           "Showing 0 of 0"
         ) : (
@@ -35,9 +35,9 @@ export default function Pagination({
 
       <div className="flex items-center gap-2">
         <div className="flex items-center gap-2">
-          <span className="text-sm text-slate-600">Page size</span>
+          <span className="text-sm text-slate-600 dark:text-slate-300">Page size</span>
           <select
-            className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+            className="rounded-xl border border-slate-300 px-3 py-2 text-sm dark:bg-slate-900 dark:border-slate-700 dark:text-slate-100"
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
           >
@@ -47,12 +47,12 @@ export default function Pagination({
           </select>
         </div>
 
-        <div className="w-px h-6 bg-slate-200 mx-1" />
+        <div className="w-px h-6 bg-slate-200 dark:bg-slate-700 mx-1" />
 
         <Button variant="secondary" onClick={() => onPageChange(currentPage - 1)} disabled={!hasPrev}>
           Previous
         </Button>
-        <div className="text-sm text-slate-700">
+        <div className="text-sm text-slate-700 dark:text-slate-200">
           Page <b>{currentPage}</b> of <b>{Math.max(totalPages, 1)}</b>
         </div>
         <Button variant="secondary" onClick={() => onPageChange(currentPage + 1)} disabled={!hasNext}>

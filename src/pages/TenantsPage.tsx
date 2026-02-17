@@ -92,7 +92,7 @@ export default function TenantsPage() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Tenants</h1>
-          <p className="text-slate-600 mt-1">Manage tenants and access users.</p>
+          <p className="text-slate-600 dark:text-slate-300 mt-1">Manage tenants and access users.</p>
         </div>
 
         <Button onClick={() => setCreateOpen(true)} disabled={actionLoading}>
@@ -100,17 +100,17 @@ export default function TenantsPage() {
         </Button>
       </div>
 
-      <div className="bg-white rounded-2xl shadow border border-slate-100">
+      <div className="bg-white rounded-2xl shadow border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
         <div className="p-5">
           {isLoading ? (
-            <div className="text-slate-600 text-sm">Loading tenants…</div>
+            <div className="text-slate-600 dark:text-slate-300 text-sm">Loading tenants…</div>
           ) : sortedTenants.length === 0 ? (
-            <div className="text-slate-600 text-sm">No tenants found.</div>
+            <div className="text-slate-600 dark:text-slate-300 text-sm">No tenants found.</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-slate-500">
+                  <tr className="text-left text-slate-500 dark:text-slate-400">
                     <th className="py-2">ID</th>
                     <th className="py-2">Name</th>
                     <th className="py-2">Status</th>
@@ -120,9 +120,9 @@ export default function TenantsPage() {
                 </thead>
                 <tbody>
                   {sortedTenants.map((t) => (
-                    <tr key={t.id} className="border-t border-slate-100">
+                    <tr key={t.id} className="border-t border-slate-100 dark:border-slate-800">
                       <td className="py-2">{t.id}</td>
-                      <td className="py-2 font-medium text-slate-800">{t.name}</td>
+                      <td className="py-2 font-medium text-slate-800 dark:text-slate-100">{t.name}</td>
                       <td className="py-2">
                         {t.isActive ? (
                           <Badge variant="success">Active</Badge>
@@ -130,7 +130,7 @@ export default function TenantsPage() {
                           <Badge variant="danger">Inactive</Badge>
                         )}
                       </td>
-                      <td className="py-2 text-slate-600">{formatDate(t.createdAt)}</td>
+                      <td className="py-2 text-slate-600 dark:text-slate-300">{formatDate(t.createdAt)}</td>
 
                       <td className="py-2">
                         <div className="flex justify-end gap-2">

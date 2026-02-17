@@ -54,3 +54,11 @@ export interface PagedResult<T> {
   hasNext: boolean;
   hasPrevious: boolean;
 }
+
+export interface RoleDto {
+  id: string;
+  name: string;
+  createdAt?: string;
+  updatedAt?: string | null;
+  isDeleted?: boolean;
+}

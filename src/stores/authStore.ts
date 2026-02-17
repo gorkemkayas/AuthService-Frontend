@@ -7,7 +7,7 @@ export type AppRole = "SuperAdmin" | "TenantAdmin" | string;
 export interface AuthUser {
   userId: string;
   email: string;
-  role: AppRole;
+  roles: AppRole[];
   tenantId?: number;
 }
 
@@ -18,13 +18,15 @@ interface JwtPayload {
 
   tenantId?: string | number;
 
-  // bazen backend bunu koyuyor (şu an sende tenantUser geliyor)
-  role?: AppRole;
+  // custom alanlar bazen string bazen array olabilir
+  role?: AppRole | AppRole[];
+  roles?: AppRole | AppRole[];
 
-  // ASP.NET Identity standart role claim (asıl doğru olan bu)
-  "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"?: AppRole;
+  // ASP.NET Identity standart role claim (string veya array olabilir)
+  "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"?:
+    | AppRole
+    | AppRole[];
 }
-
 
 interface AuthState {
   user: AuthUser | null;
@@ -47,12 +49,29 @@ function safeParseTenantId(value: unknown): number | undefined {
   }
   return undefined;
 }
-function resolveRole(decoded: JwtPayload): AppRole {
-  return (
-    decoded["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] ??
-    decoded.role ??
-    "tenantUser"
-  );
+
+function normalizeRoles(decoded: JwtPayload): AppRole[] {
+  const claimUri =
+    "http://schemas.microsoft.com/ws/2008/06/identity/claims/role";
+
+  const raw = decoded[claimUri] ?? decoded.roles ?? decoded.role;
+
+  if (!raw) return ["tenantUser"];
+
+  if (Array.isArray(raw)) {
+    const arr = raw
+      .map((x) => (typeof x === "string" ? x.trim() : ""))
+      .filter(Boolean);
+
+    return arr.length ? arr : ["tenantUser"];
+  }
+
+  if (typeof raw === "string") {
+    const r = raw.trim();
+    return r ? [r] : ["tenantUser"];
+  }
+
+  return ["tenantUser"];
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -68,7 +87,7 @@ export const useAuthStore = create<AuthState>()(
         const user: AuthUser = {
           userId: decoded.sub,
           email: decoded.email,
-          role: resolveRole(decoded),
+          roles: normalizeRoles(decoded),
           tenantId: safeParseTenantId(decoded.tenantId),
         };
 
@@ -105,7 +124,7 @@ export const useAuthStore = create<AuthState>()(
             user: {
               userId: decoded.sub,
               email: decoded.email,
-              role: resolveRole(decoded),
+              roles: normalizeRoles(decoded),
               tenantId: safeParseTenantId(decoded.tenantId),
             },
             token,
@@ -119,7 +138,7 @@ export const useAuthStore = create<AuthState>()(
       hasRole: (roles) => {
         const u = get().user;
         if (!u) return false;
-        return roles.includes(u.role);
+        return u.roles.some((r) => roles.includes(r));
       },
     }),
     { name: "auth-storage" }

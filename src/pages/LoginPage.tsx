@@ -67,10 +67,10 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow p-6">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow p-6 dark:bg-slate-900">
         <div className="mb-6">
           <h1 className="text-2xl font-semibold">Login</h1>
-          <p className="text-slate-600 mt-1">
+          <p className="text-slate-600 dark:text-slate-300 mt-1">
             Sign in to manage tenants and users.
           </p>
         </div>
@@ -78,13 +78,13 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {/* Email */}
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
               Email <span className="text-red-500">*</span>
             </label>
             <input
               type="email"
               placeholder="default@kayas.dev"
-              className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 ${
+              className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-500 ${
                 errors.email ? "border-red-400" : "border-slate-300"
               }`}
               {...register("email")}
@@ -96,13 +96,13 @@ export default function LoginPage() {
 
           {/* Password */}
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
               Password <span className="text-red-500">*</span>
             </label>
             <input
               type="password"
               placeholder="•••••"
-              className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 ${
+              className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-500 ${
                 errors.password ? "border-red-400" : "border-slate-300"
               }`}
               {...register("password")}
@@ -126,10 +126,14 @@ export default function LoginPage() {
           </button>
 
           {/* Test creds helper */}
-          <div className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3">
-            <div className="font-medium text-slate-700 mb-1">Test</div>
-            <div>Email: <span className="font-mono">default@kayas.dev</span></div>
-            <div>Password: <span className="font-mono">Admin123!</span> (backend seed)</div>
+          <div className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300">
+            <div className="font-medium text-slate-700 dark:text-slate-200 mb-1">Test</div>
+            <div>
+              Email: <span className="font-mono">default@kayas.dev</span>
+            </div>
+            <div>
+              Password: <span className="font-mono">Admin123!</span> (backend seed)
+            </div>
           </div>
         </form>
       </div>

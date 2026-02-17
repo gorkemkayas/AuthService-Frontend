@@ -49,9 +49,9 @@ export default function Modal({
               leaveTo="opacity-0 scale-95"
             >
               <Dialog.Panel
-                className={`w-full ${sizeMap[size]} rounded-2xl bg-white shadow-xl border border-slate-200`}
+                className={`w-full ${sizeMap[size]} rounded-2xl bg-white shadow-xl border border-slate-200 dark:bg-slate-900 dark:border-slate-800`}
               >
-                <div className="px-5 py-4 border-b border-slate-200">
+                <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
                   <Dialog.Title className="text-lg font-semibold">
                     {title}
                   </Dialog.Title>

@@ -86,11 +86,11 @@ export default function TenantUsersPage() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">{title}</h1>
-          <p className="text-slate-600 mt-1">Manage users and roles for this tenant.</p>
+          <p className="text-slate-600 dark:text-slate-300 mt-1">Manage users and roles for this tenant.</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <Link to={routes.tenants} className="text-sm text-blue-700 hover:underline">
+          <Link to={routes.tenants} className="text-sm text-blue-700 hover:underline dark:text-blue-300">
             ← Back to Tenants
           </Link>
           <Button onClick={() => setCreateOpen(true)} disabled={actionLoading}>
@@ -99,18 +99,18 @@ export default function TenantUsersPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl shadow border border-slate-100">
+      <div className="bg-white rounded-2xl shadow border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
         <div className="p-5 space-y-4">
           {/* Table */}
           {isLoading ? (
-            <div className="text-slate-600 text-sm">Loading users…</div>
+            <div className="text-slate-600 dark:text-slate-300 text-sm">Loading users…</div>
           ) : users.length === 0 ? (
-            <div className="text-slate-600 text-sm">No users found.</div>
+            <div className="text-slate-600 dark:text-slate-300 text-sm">No users found.</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-slate-500">
+                  <tr className="text-left text-slate-500 dark:text-slate-400">
                     <th className="py-2">Name</th>
                     <th className="py-2">Email</th>
                     <th className="py-2">Created</th>
@@ -119,12 +119,12 @@ export default function TenantUsersPage() {
                 </thead>
                 <tbody>
                   {users.map((u) => (
-                    <tr key={u.id} className="border-t border-slate-100">
-                      <td className="py-2 font-medium text-slate-800">
+                    <tr key={u.id} className="border-t border-slate-100 dark:border-slate-800">
+                      <td className="py-2 font-medium text-slate-800 dark:text-slate-100">
                         {u.name} {u.surname}
                       </td>
-                      <td className="py-2 text-slate-700">{u.email}</td>
-                      <td className="py-2 text-slate-600">{formatDate(u.createdAt)}</td>
+                      <td className="py-2 text-slate-700 dark:text-slate-200">{u.email}</td>
+                      <td className="py-2 text-slate-600 dark:text-slate-300">{formatDate(u.createdAt)}</td>
                       <td className="py-2">
                         <div className="flex justify-end">
                           <Button
@@ -170,16 +170,13 @@ export default function TenantUsersPage() {
       />
 
       <AssignRolesModal
-        isOpen={rolesOpen}
-        onClose={() => setRolesOpen(false)}
-        userEmail={selectedUser?.email ?? ""}
-        initialRoles={[]}
-        loading={assignRolesMutation.isPending}
-        onSave={async (roles) => {
-          if (!selectedUser) return;
-          await assignRolesMutation.mutateAsync({ userId: selectedUser.id, roles });
-        }}
-      />
+  isOpen={rolesOpen}
+  onClose={() => setRolesOpen(false)}
+  tenantId={tenantId}
+  userId={selectedUser?.id ?? ""}
+  userEmail={selectedUser?.email ?? ""}
+/>
+
     </div>
   );
 }

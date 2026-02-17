@@ -53,11 +53,11 @@ export default function CreateUserModal({
       <form onSubmit={handleSubmit(submit)} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
               Name <span className="text-red-500">*</span>
             </label>
             <input
-              className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 ${
+              className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-500 ${
                 errors.name ? "border-red-400" : "border-slate-300"
               }`}
               {...register("name")}
@@ -66,11 +66,11 @@ export default function CreateUserModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
               Surname <span className="text-red-500">*</span>
             </label>
             <input
-              className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 ${
+              className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-500 ${
                 errors.surname ? "border-red-400" : "border-slate-300"
               }`}
               {...register("surname")}
@@ -80,11 +80,11 @@ export default function CreateUserModal({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
             Email <span className="text-red-500">*</span>
           </label>
           <input
-            className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 ${
+            className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-500 ${
               errors.email ? "border-red-400" : "border-slate-300"
             }`}
             {...register("email")}
@@ -93,12 +93,12 @@ export default function CreateUserModal({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
             Password <span className="text-red-500">*</span>
           </label>
           <input
             type="password"
-            className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 ${
+            className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-500 ${
               errors.password ? "border-red-400" : "border-slate-300"
             }`}
             {...register("password")}

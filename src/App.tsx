@@ -5,7 +5,6 @@ import { routes } from "./utils/routes";
 import { useAuthStore } from "./stores/authStore";
 
 import ProtectedRoute from "./components/layout/ProtectedRoute";
-import RoleRoute from "./components/layout/RoleRoute";
 import Layout from "./components/layout/Layout";
 
 import LoginPage from "./pages/LoginPage";
@@ -37,25 +36,9 @@ export default function App() {
       >
         <Route path={routes.dashboard} element={<DashboardPage />} />
 
-        {/* SuperAdmin Only */}
-        <Route
-          path={routes.tenants}
-          element={
-            <RoleRoute roles={["SuperAdmin"]}>
-              <TenantsPage />
-            </RoleRoute>
-          }
-        />
+        <Route path={routes.tenants} element={<TenantsPage />} />
 
-        {/* Users page: SuperAdmin + TenantAdmin */}
-        <Route
-          path="/tenants/:tenantId/users"
-          element={
-            <RoleRoute roles={["SuperAdmin", "TenantAdmin"]}>
-              <TenantUsersPage />
-            </RoleRoute>
-          }
-        />
+        <Route path="/tenants/:tenantId/users" element={<TenantUsersPage />} />
       </Route>
 
       {/* Fallback */}
