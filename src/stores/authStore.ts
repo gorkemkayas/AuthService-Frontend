@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import axios from "axios";
 import { jwtDecode } from "jwt-decode";
 
 export type AppRole = "SuperAdmin" | "TenantAdmin" | string;
@@ -32,14 +32,18 @@ interface AuthState {
   user: AuthUser | null;
   token: string | null;
   isAuthenticated: boolean;
+  isHydrating: boolean;
 
-  login: (token: string, refreshToken: string) => void;
+  login: (token: string, refreshToken?: string) => void;
   logoutLocal: () => void;
 
   // yardımcılar
-  hydrateFromStorage: () => void;
+  refreshFromStorage: () => Promise<void>;
   hasRole: (roles: AppRole[]) => boolean;
 }
+
+let isInitialRefreshInFlight = false;
+let initialRefreshPromise: Promise<void> | null = null;
 
 function safeParseTenantId(value: unknown): number | undefined {
   if (typeof value === "number") return value;
@@ -74,73 +78,68 @@ function normalizeRoles(decoded: JwtPayload): AppRole[] {
   return ["tenantUser"];
 }
 
-export const useAuthStore = create<AuthState>()(
-  persist(
-    (set, get) => ({
-      user: null,
-      token: null,
-      isAuthenticated: false,
+export const useAuthStore = create<AuthState>()((set, get) => ({
+  user: null,
+  token: null,
+  isAuthenticated: false,
+  isHydrating: true,
 
-      login: (token, refreshToken) => {
-        const decoded = jwtDecode<JwtPayload>(token);
+  login: (token) => {
+    const decoded = jwtDecode<JwtPayload>(token);
 
-        const user: AuthUser = {
-          userId: decoded.sub,
-          email: decoded.email,
-          roles: normalizeRoles(decoded),
-          tenantId: safeParseTenantId(decoded.tenantId),
-        };
+    const user: AuthUser = {
+      userId: decoded.sub,
+      email: decoded.email,
+      roles: normalizeRoles(decoded),
+      tenantId: safeParseTenantId(decoded.tenantId),
+    };
 
-        set({ user, token, isAuthenticated: true });
+    set({ user, token, isAuthenticated: true, isHydrating: false });
+  },
 
-        localStorage.setItem("accessToken", token);
-        localStorage.setItem("refreshToken", refreshToken);
-      },
+  logoutLocal: () => {
+    set({ user: null, token: null, isAuthenticated: false, isHydrating: false });
+  },
 
-      logoutLocal: () => {
-        set({ user: null, token: null, isAuthenticated: false });
-        localStorage.removeItem("accessToken");
-        localStorage.removeItem("refreshToken");
-      },
+  refreshFromStorage: async () => {
+    if (isInitialRefreshInFlight && initialRefreshPromise) {
+      return initialRefreshPromise;
+    }
 
-      hydrateFromStorage: () => {
-        const token = localStorage.getItem("accessToken");
-        if (!token) {
-          set({ user: null, token: null, isAuthenticated: false });
-          return;
+    isInitialRefreshInFlight = true;
+    set({ isHydrating: true });
+
+    const run = async () => {
+      try {
+        const baseUrl = import.meta.env.VITE_API_BASE_URL;
+        const refreshResponse = await axios.post(
+          `${baseUrl}/Auth/refresh`,
+          {},
+          { withCredentials: true }
+        );
+
+        const refreshData = (refreshResponse.data as any)?.data;
+        const accessToken = refreshData?.accessToken ?? refreshData?.token;
+
+        if (!accessToken) {
+          throw new Error("Refresh response is missing access token");
         }
 
-        try {
-          const decoded = jwtDecode<JwtPayload>(token);
+        get().login(accessToken);
+      } catch {
+        get().logoutLocal();
+      } finally {
+        isInitialRefreshInFlight = false;
+      }
+    };
 
-          // Token expire olduysa temizle
-          const now = Math.floor(Date.now() / 1000);
-          if (decoded.exp && decoded.exp < now) {
-            get().logoutLocal();
-            return;
-          }
+    initialRefreshPromise = run();
+    return initialRefreshPromise;
+  },
 
-          set({
-            user: {
-              userId: decoded.sub,
-              email: decoded.email,
-              roles: normalizeRoles(decoded),
-              tenantId: safeParseTenantId(decoded.tenantId),
-            },
-            token,
-            isAuthenticated: true,
-          });
-        } catch {
-          get().logoutLocal();
-        }
-      },
-
-      hasRole: (roles) => {
-        const u = get().user;
-        if (!u) return false;
-        return u.roles.some((r) => roles.includes(r));
-      },
-    }),
-    { name: "auth-storage" }
-  )
-);
+  hasRole: (roles) => {
+    const u = get().user;
+    if (!u) return false;
+    return u.roles.some((r) => roles.includes(r));
+  },
+}));

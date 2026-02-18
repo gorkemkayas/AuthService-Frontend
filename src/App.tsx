@@ -15,11 +15,11 @@ import TenantUsersPage from "./pages/TenantUsersPage";
 
 
 export default function App() {
-  const hydrateFromStorage = useAuthStore((s) => s.hydrateFromStorage);
+  const refreshFromStorage = useAuthStore((s) => s.refreshFromStorage);
 
   useEffect(() => {
-    hydrateFromStorage();
-  }, [hydrateFromStorage]);
+    void refreshFromStorage();
+  }, [refreshFromStorage]);
 
   return (
     <Routes>

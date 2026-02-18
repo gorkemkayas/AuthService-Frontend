@@ -1,16 +1,18 @@
 import axios from "axios";
 import type { AxiosError, InternalAxiosRequestConfig } from "axios";
+import { useAuthStore } from "../stores/authStore";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 const api = axios.create({
   baseURL: BASE_URL,
+  withCredentials: true,
   headers: { "Content-Type": "application/json" },
 });
 
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const token = localStorage.getItem("accessToken");
+    const token = useAuthStore.getState().token;
     if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
   },
@@ -35,7 +37,7 @@ api.interceptors.response.use(
 
     const url = (originalRequest.url ?? "") as string;
     const isAuthEndpoint =
-      url.includes("/Auth/login") || url.includes("/Auth/refresh");
+      url.includes("/System/login") || url.includes("/Auth/refresh");
 
     if (status === 401 && !isAuthEndpoint && !originalRequest._retry) {
       originalRequest._retry = true;
@@ -56,27 +58,19 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const refreshToken = localStorage.getItem("refreshToken");
-        if (!refreshToken) {
-          localStorage.clear();
-          window.location.href = "/login";
-          return Promise.reject(error);
-        }
-
-        const refreshResponse = await axios.post(`${BASE_URL}/Auth/refresh`, {
-          refreshToken,
-        });
+        const refreshResponse = await axios.post(
+          `${BASE_URL}/Auth/refresh`,
+          {},
+          { withCredentials: true }
+        );
 
         const refreshData = (refreshResponse.data as any)?.data;
         const accessToken = refreshData?.accessToken ?? refreshData?.token;
-        const newRefreshToken = refreshData?.refreshToken;
-
-        if (!accessToken || !newRefreshToken) {
+        if (!accessToken) {
           throw new Error("Refresh response is missing tokens");
         }
 
-        localStorage.setItem("accessToken", accessToken);
-        localStorage.setItem("refreshToken", newRefreshToken);
+        useAuthStore.getState().login(accessToken);
 
         processQueue(accessToken);
 
@@ -84,7 +78,7 @@ api.interceptors.response.use(
         return api(originalRequest);
       } catch (refreshError) {
         processQueue(null);
-        localStorage.clear();
+        useAuthStore.getState().logoutLocal();
         window.location.href = "/login";
         return Promise.reject(refreshError);
       } finally {
