@@ -8,7 +8,6 @@ import type { CreateTenantRequest } from "../../types";
 
 const schema = z.object({
   name: z.string().min(1, "Required"),
-  domain: z.string().min(1, "Required"),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -31,7 +30,7 @@ export default function CreateTenantModal({
     reset,
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { name: "", domain: "" },
+    defaultValues: { name: "" },
   });
 
   const close = () => {
@@ -59,21 +58,6 @@ export default function CreateTenantModal({
           />
           {errors.name && <p className="text-sm text-red-600 mt-1">{errors.name.message}</p>}
         </div>
-
-        <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-            Domain <span className="text-red-500">*</span>
-          </label>
-          <input
-            placeholder="default.kayas.dev"
-            className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-500 ${
-              errors.domain ? "border-red-400" : "border-slate-300"
-            }`}
-            {...register("domain")}
-          />
-          {errors.domain && <p className="text-sm text-red-600 mt-1">{errors.domain.message}</p>}
-        </div>
-
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="secondary" onClick={close} disabled={loading}>
             Cancel

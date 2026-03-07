@@ -18,7 +18,6 @@ export interface Tenant {
 
 export interface CreateTenantRequest {
   name: string;
-  domain: string;
 }
 
 export interface User {
