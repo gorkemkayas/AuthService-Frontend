@@ -1,42 +1,90 @@
 import { NavLink } from "react-router-dom";
 import { routes } from "../../utils/routes";
 
-const linkBase =
-  "flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition";
-const linkInactive = "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800";
-const linkActive = "bg-blue-600 text-white dark:bg-blue-500";
+const navItems = [
+  {
+    to: routes.dashboard,
+    label: "Dashboard",
+    end: true,
+    icon: (
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+        <rect x="1" y="1" width="5.5" height="5.5" rx="1.5" stroke="currentColor" strokeWidth="1.3"/>
+        <rect x="8.5" y="1" width="5.5" height="5.5" rx="1.5" stroke="currentColor" strokeWidth="1.3"/>
+        <rect x="1" y="8.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" strokeWidth="1.3"/>
+        <rect x="8.5" y="8.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" strokeWidth="1.3"/>
+      </svg>
+    ),
+  },
+  {
+    to: routes.tenants,
+    label: "Tenants",
+    end: false,
+    icon: (
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+        <path d="M2 13V6.5L7.5 2l5.5 4.5V13" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+        <rect x="5.5" y="9" width="4" height="4" rx="0.5" stroke="currentColor" strokeWidth="1.3"/>
+      </svg>
+    ),
+  },
+];
 
 export default function Sidebar() {
   return (
-    <aside className="w-64 hidden md:flex flex-col bg-white border-r border-slate-200 dark:bg-slate-900 dark:border-slate-800">
-      <div className="p-4 border-b border-slate-200 dark:border-slate-800">
-        <div className="text-lg font-semibold">AuthService</div>
-        <div className="text-xs text-slate-500 dark:text-slate-400">Admin Panel</div>
+    <aside
+      className="kayas-sidebar hidden md:flex"
+      style={{ minHeight: "100vh" }}
+    >
+      {/* Logo */}
+      <div className="px-5 py-5" style={{ borderBottom: "1px solid rgb(255 255 255 / 0.08)" }}>
+        <div className="flex items-center gap-2.5">
+          {/* K logo mark */}
+          <div
+            className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0"
+            style={{ background: "rgb(255 255 255 / 0.12)", border: "1px solid rgb(255 255 255 / 0.15)" }}
+          >
+            <span style={{ color: "#ffffff", fontSize: "13px", fontWeight: 700, lineHeight: 1 }}>K</span>
+          </div>
+          <div>
+            <div style={{ color: "#ffffff", fontSize: "13px", fontWeight: 600, letterSpacing: "-0.01em" }}>
+              KAYAS
+            </div>
+            <div style={{ color: "#525252", fontSize: "10px", fontWeight: 400, letterSpacing: "0.04em" }}>
+              Admin Panel
+            </div>
+          </div>
+        </div>
       </div>
 
-      <nav className="p-3 space-y-1">
-        <NavLink
-          to={routes.dashboard}
-          end
-          className={({ isActive }) =>
-            `${linkBase} ${isActive ? linkActive : linkInactive}`
-          }
+      {/* Navigation */}
+      <nav className="p-3 flex-1 space-y-0.5">
+        <div
+          style={{ color: "#3f3f46", fontSize: "10px", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", padding: "8px 12px 4px" }}
         >
-          Dashboard
-        </NavLink>
-
-        <NavLink
-          to={routes.tenants}
-          className={({ isActive }) =>
-            `${linkBase} ${isActive ? linkActive : linkInactive}`
-          }
-        >
-          Tenants
-        </NavLink>
+          Navigation
+        </div>
+        {navItems.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            className={({ isActive }) =>
+              `kayas-nav-link${isActive ? " active" : ""}`
+            }
+          >
+            {item.icon}
+            {item.label}
+          </NavLink>
+        ))}
       </nav>
 
-      <div className="mt-auto p-4 text-xs text-slate-500 dark:text-slate-400">
-        © {new Date().getFullYear()} kayas.dev
+      {/* Footer */}
+      <div
+        className="px-5 py-4"
+        style={{ borderTop: "1px solid rgb(255 255 255 / 0.08)" }}
+      >
+        <div style={{ color: "#3f3f46", fontSize: "11px" }}>
+          © {new Date().getFullYear()} kayas.dev
+        </div>
       </div>
     </aside>
   );

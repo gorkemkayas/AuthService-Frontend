@@ -2,14 +2,10 @@ import type { ButtonHTMLAttributes } from "react";
 
 type Variant = "primary" | "secondary" | "danger";
 
-const base =
-  "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition disabled:opacity-60 disabled:cursor-not-allowed";
-
-const styles: Record<Variant, string> = {
-  primary: "bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600",
-  secondary:
-    "bg-slate-200 text-slate-900 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600",
-  danger: "bg-red-600 text-white hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600",
+const variantClass: Record<Variant, string> = {
+  primary: "kayas-btn-primary",
+  secondary: "kayas-btn-secondary",
+  danger: "kayas-btn-danger",
 };
 
 export default function Button({
@@ -17,6 +13,7 @@ export default function Button({
   loading,
   disabled,
   children,
+  className = "",
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant;
@@ -28,9 +25,17 @@ export default function Button({
     <button
       {...props}
       disabled={isDisabled}
-      className={`${base} ${styles[variant]} ${props.className ?? ""}`}
+      className={`kayas-btn ${variantClass[variant]} ${className}`}
     >
-      {loading ? "Loading..." : children}
+      {loading ? (
+        <span className="flex items-center gap-2">
+          <svg className="animate-spin h-3.5 w-3.5" fill="none" viewBox="0 0 24 24">
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+          </svg>
+          Loading…
+        </span>
+      ) : children}
     </button>
   );
 }

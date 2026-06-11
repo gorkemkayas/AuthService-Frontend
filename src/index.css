@@ -1,13 +1,338 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-html,
-body,
-#root {
+/* ─── Design Tokens ──────────────────────────────────────── */
+:root {
+  --color-bg: #fafafa;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f5f5f5;
+  --color-border: #e5e5e5;
+  --color-border-strong: #d4d4d4;
+  --color-text-primary: #0a0a0a;
+  --color-text-secondary: #525252;
+  --color-text-tertiary: #a3a3a3;
+  --color-accent: #0a0a0a;
+  --color-accent-hover: #171717;
+  --color-danger: #dc2626;
+  --color-danger-bg: #fef2f2;
+  --color-success: #16a34a;
+  --color-success-bg: #f0fdf4;
+  --sidebar-width: 240px;
+  --navbar-height: 60px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.06), 0 2px 4px -2px rgb(0 0 0 / 0.04);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.06), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+  --transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── Base Reset ─────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body, #root {
   height: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d4d4d4;
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a3a3a3;
+}
+
+/* ─── Animations ─────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 250ms ease forwards;
+}
+
+.animate-slide-in {
+  animation: slideInLeft 200ms ease forwards;
+}
+
+/* ─── Component Utilities ────────────────────────────────── */
+.kayas-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition);
+}
+
+.kayas-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.kayas-input {
+  width: 100%;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  padding: 9px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.kayas-input:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgb(10 10 10 / 0.08);
+}
+
+.kayas-input::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+.kayas-input.error {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px rgb(220 38 38 / 0.08);
+}
+
+.kayas-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  margin-bottom: 6px;
+}
+
+.kayas-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: var(--radius-md);
+  padding: 8px 14px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.kayas-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.kayas-btn-primary {
+  background: var(--color-accent);
+  color: #ffffff;
+  border-color: var(--color-accent);
+}
+
+.kayas-btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.kayas-btn-secondary {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border-color: var(--color-border-strong);
+}
+
+.kayas-btn-secondary:hover:not(:disabled) {
+  background: var(--color-surface-subtle);
+}
+
+.kayas-btn-danger {
+  background: transparent;
+  color: var(--color-danger);
+  border-color: #fca5a5;
+}
+
+.kayas-btn-danger:hover:not(:disabled) {
+  background: var(--color-danger-bg);
+}
+
+/* ─── Table ──────────────────────────────────────────────── */
+.kayas-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.kayas-table thead tr {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.kayas-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+  padding: 0 12px 10px;
+}
+
+.kayas-table tbody tr {
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color var(--transition);
+}
+
+.kayas-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.kayas-table tbody tr:hover {
+  background-color: var(--color-surface-subtle);
+}
+
+.kayas-table td {
+  padding: 12px;
+  color: var(--color-text-primary);
+  font-size: 13px;
+}
+
+/* ─── Badge ──────────────────────────────────────────────── */
+.kayas-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.kayas-badge::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.kayas-badge-success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.kayas-badge-success::before {
+  background: var(--color-success);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+.kayas-badge-danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.kayas-badge-danger::before {
+  background: var(--color-danger);
+}
+
+/* ─── Sidebar ────────────────────────────────────────────── */
+.kayas-sidebar {
+  width: var(--sidebar-width);
+  background: #0a0a0a;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.kayas-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 500;
+  color: #a3a3a3;
+  text-decoration: none;
+  transition: all var(--transition);
+}
+
+.kayas-nav-link:hover {
+  color: #ffffff;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.kayas-nav-link.active {
+  color: #ffffff;
+  background: rgb(255 255 255 / 0.12);
+}
+
+/* ─── Stat Card ──────────────────────────────────────────── */
+.stat-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  transition: all var(--transition);
+}
+
+.stat-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+/* ─── Login Page ─────────────────────────────────────────── */
+.login-bg {
+  min-height: 100vh;
+  background: #fafafa;
+  background-image: 
+    radial-gradient(circle at 20% 50%, rgb(0 0 0 / 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgb(0 0 0 / 0.02) 0%, transparent 40%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ─── Select Override ─────────────────────────────────────── */
+select.kayas-input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23a3a3a3' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
 }

@@ -47,23 +47,29 @@ export default function CreateTenantModal({
     <Modal isOpen={isOpen} onClose={close} title="Create Tenant" size="md">
       <form onSubmit={handleSubmit(submit)} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-            Name <span className="text-red-500">*</span>
+          <label className="kayas-label">
+            Tenant Name <span style={{ color: "var(--color-danger)" }}>*</span>
           </label>
           <input
-            className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-500 ${
-              errors.name ? "border-red-400" : "border-slate-300"
-            }`}
+            className={`kayas-input${errors.name ? " error" : ""}`}
+            placeholder="e.g. Acme Corp"
             {...register("name")}
           />
-          {errors.name && <p className="text-sm text-red-600 mt-1">{errors.name.message}</p>}
+          {errors.name && (
+            <p className="text-xs mt-1.5" style={{ color: "var(--color-danger)" }}>
+              {errors.name.message}
+            </p>
+          )}
         </div>
-        <div className="flex justify-end gap-2 pt-2">
+        <div
+          className="flex justify-end gap-2 pt-2"
+          style={{ borderTop: "1px solid var(--color-border)", paddingTop: 16 }}
+        >
           <Button type="button" variant="secondary" onClick={close} disabled={loading}>
             Cancel
           </Button>
           <Button type="submit" loading={loading}>
-            Create
+            Create Tenant
           </Button>
         </div>
       </form>

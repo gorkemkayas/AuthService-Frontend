@@ -22,22 +22,24 @@ export default function Pagination({
   const hasNext = currentPage < totalPages;
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div className="text-sm text-slate-600 dark:text-slate-300">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
+      <div className="text-xs" style={{ color: "var(--color-text-tertiary)" }}>
         {totalCount === 0 ? (
-          "Showing 0 of 0"
+          "No results"
         ) : (
           <>
-            Showing <b>{start}</b>-<b>{end}</b> of <b>{totalCount}</b>
+            Showing <span className="font-medium" style={{ color: "var(--color-text-secondary)" }}>{start}–{end}</span> of{" "}
+            <span className="font-medium" style={{ color: "var(--color-text-secondary)" }}>{totalCount}</span> results
           </>
         )}
       </div>
 
       <div className="flex items-center gap-2">
         <div className="flex items-center gap-2">
-          <span className="text-sm text-slate-600 dark:text-slate-300">Page size</span>
+          <span className="text-xs" style={{ color: "var(--color-text-tertiary)" }}>Rows per page</span>
           <select
-            className="rounded-xl border border-slate-300 px-3 py-2 text-sm dark:bg-slate-900 dark:border-slate-700 dark:text-slate-100"
+            className="kayas-input text-xs"
+            style={{ width: "auto", padding: "5px 28px 5px 10px" }}
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
           >
@@ -47,17 +49,35 @@ export default function Pagination({
           </select>
         </div>
 
-        <div className="w-px h-6 bg-slate-200 dark:bg-slate-700 mx-1" />
+        <div style={{ width: 1, height: 20, background: "var(--color-border-strong)", margin: "0 4px" }} />
 
-        <Button variant="secondary" onClick={() => onPageChange(currentPage - 1)} disabled={!hasPrev}>
-          Previous
-        </Button>
-        <div className="text-sm text-slate-700 dark:text-slate-200">
-          Page <b>{currentPage}</b> of <b>{Math.max(totalPages, 1)}</b>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => onPageChange(currentPage - 1)}
+            disabled={!hasPrev}
+            className="w-8 h-8 flex items-center justify-center rounded-md border transition-all disabled:opacity-30"
+            style={{ borderColor: "var(--color-border-strong)", color: "var(--color-text-secondary)" }}
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M9 11L5 7l4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+
+          <div className="px-3 text-xs font-medium" style={{ color: "var(--color-text-secondary)" }}>
+            {currentPage} / {Math.max(totalPages, 1)}
+          </div>
+
+          <button
+            onClick={() => onPageChange(currentPage + 1)}
+            disabled={!hasNext}
+            className="w-8 h-8 flex items-center justify-center rounded-md border transition-all disabled:opacity-30"
+            style={{ borderColor: "var(--color-border-strong)", color: "var(--color-text-secondary)" }}
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M5 11l4-4-4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
         </div>
-        <Button variant="secondary" onClick={() => onPageChange(currentPage + 1)} disabled={!hasNext}>
-          Next
-        </Button>
       </div>
     </div>
   );

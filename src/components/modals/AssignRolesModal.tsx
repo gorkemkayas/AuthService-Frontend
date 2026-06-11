@@ -41,24 +41,23 @@ export default function AssignRolesModal({
 
   const [selected, setSelected] = useState<Record<string, boolean>>({});
 
-  const ready = useMemo(() => {
-    return (
+  const ready = useMemo(
+    () =>
       isOpen &&
       !!userId &&
       !rolesQuery.isLoading &&
       !userRolesQuery.isLoading &&
       !rolesQuery.isError &&
-      !userRolesQuery.isError
-    );
-  }, [isOpen, userId, rolesQuery.isLoading, userRolesQuery.isLoading, rolesQuery.isError, userRolesQuery.isError]);
+      !userRolesQuery.isError,
+    [isOpen, userId, rolesQuery.isLoading, userRolesQuery.isLoading, rolesQuery.isError, userRolesQuery.isError]
+  );
 
   useEffect(() => {
     if (!ready) return;
-
     const map: Record<string, boolean> = {};
-for (const role of allRoles) {
-  map[role.name] = userRoles.includes(role.name);
-}
+    for (const role of allRoles) {
+      map[role.name] = userRoles.includes(role.name);
+    }
     setSelected(map);
   }, [ready, allRoles, userRoles]);
 
@@ -77,10 +76,8 @@ for (const role of allRoles) {
 
   const toggle = async (role: string) => {
     if (!ready) return;
-
     const prev = selected;
     const current = selected[role] ?? false;
-
     const next = { ...selected, [role]: !current };
     setSelected(next);
 
@@ -99,50 +96,99 @@ for (const role of allRoles) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Assign Roles" size="sm">
       <div className="space-y-4">
-        <div className="text-sm text-slate-600">
-          User: <b>{userEmail || "(unknown)"}</b>
+        {/* User info */}
+        <div
+          className="flex items-center gap-2.5 rounded-lg p-3"
+          style={{ background: "var(--color-surface-subtle)", border: "1px solid var(--color-border)" }}
+        >
+          <div
+            className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold flex-shrink-0"
+            style={{ background: "#0a0a0a", color: "#fff" }}
+          >
+            {userEmail ? userEmail.slice(0, 2).toUpperCase() : "??"}
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-medium truncate" style={{ color: "var(--color-text-primary)" }}>
+              {userEmail || "(unknown)"}
+            </div>
+            <div className="text-[11px]" style={{ color: "var(--color-text-tertiary)" }}>
+              {selectedRoles.length === 0 ? "No roles assigned" : selectedRoles.join(", ")}
+            </div>
+          </div>
         </div>
 
+        {/* Role list */}
         {!userId ? (
-          <div className="text-sm text-slate-600">User not selected.</div>
+          <div className="text-sm" style={{ color: "var(--color-text-tertiary)" }}>
+            User not selected.
+          </div>
         ) : rolesQuery.isError ? (
-          <div className="text-sm text-red-600">
-            Roles load failed: {getErrorMessage(rolesQuery.error)}
+          <div className="text-xs rounded-lg p-3" style={{ background: "var(--color-danger-bg)", color: "var(--color-danger)" }}>
+            {getErrorMessage(rolesQuery.error)}
           </div>
         ) : userRolesQuery.isError ? (
-          <div className="text-sm text-red-600">
-            User roles load failed: {getErrorMessage(userRolesQuery.error)}
+          <div className="text-xs rounded-lg p-3" style={{ background: "var(--color-danger-bg)", color: "var(--color-danger)" }}>
+            {getErrorMessage(userRolesQuery.error)}
           </div>
         ) : !ready ? (
-          <div className="text-sm text-slate-600">Loading…</div>
+          <div className="text-sm" style={{ color: "var(--color-text-tertiary)" }}>
+            Loading roles…
+          </div>
         ) : allRoles.length === 0 ? (
-          <div className="text-sm text-slate-600">No roles found.</div>
+          <div className="text-sm" style={{ color: "var(--color-text-tertiary)" }}>
+            No roles found.
+          </div>
         ) : (
-          <>
-            <div className="space-y-2">
-             {allRoles.map((role) => (
-  <label key={role.id} className="flex items-center gap-2 text-sm">
-    <input
-      type="checkbox"
-      className="h-4 w-4"
-      checked={selected[role.name] ?? false}
-      onChange={() => toggle(role.name)}
-      disabled={mutation.isPending}
-    />
-    <span>{role.name}</span>
-  </label>
-))}
-            </div>
-
-            <div className="text-xs text-slate-500">
-              Selected: {selectedRoles.length === 0 ? "None" : selectedRoles.join(", ")}
-            </div>
-          </>
+          <div className="space-y-1.5">
+            {allRoles.map((role) => (
+              <label
+                key={role.id}
+                className="flex items-center gap-3 rounded-lg px-3 py-2.5 cursor-pointer transition-colors"
+                style={{
+                  border: `1px solid ${selected[role.name] ? "#0a0a0a" : "var(--color-border)"}`,
+                  background: selected[role.name] ? "rgb(10 10 10 / 0.04)" : "var(--color-surface)",
+                }}
+              >
+                <div
+                  className="w-4 h-4 rounded flex items-center justify-center flex-shrink-0 transition-all"
+                  style={{
+                    background: selected[role.name] ? "#0a0a0a" : "transparent",
+                    border: `1.5px solid ${selected[role.name] ? "#0a0a0a" : "var(--color-border-strong)"}`,
+                  }}
+                >
+                  {selected[role.name] && (
+                    <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
+                      <path d="M1.5 4.5l2 2 4-4" stroke="white" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  )}
+                </div>
+                <input
+                  type="checkbox"
+                  className="sr-only"
+                  checked={selected[role.name] ?? false}
+                  onChange={() => toggle(role.name)}
+                  disabled={mutation.isPending}
+                />
+                <span className="text-sm font-medium" style={{ color: "var(--color-text-primary)" }}>
+                  {role.name}
+                </span>
+                {mutation.isPending && (
+                  <svg className="animate-spin w-3.5 h-3.5 ml-auto" fill="none" viewBox="0 0 24 24" style={{ color: "var(--color-text-tertiary)" }}>
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                  </svg>
+                )}
+              </label>
+            ))}
+          </div>
         )}
 
-        <div className="flex justify-end pt-2">
+        <div
+          className="flex justify-end pt-2"
+          style={{ borderTop: "1px solid var(--color-border)", paddingTop: 12 }}
+        >
           <Button variant="secondary" onClick={onClose} disabled={mutation.isPending}>
-            Close
+            Done
           </Button>
         </div>
       </div>

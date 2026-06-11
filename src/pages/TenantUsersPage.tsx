@@ -22,27 +22,23 @@ import type { CreateUserRequest, User } from "../types";
 export default function TenantUsersPage() {
   const params = useParams();
   const tenantId = Number(params.tenantId);
-
   const qc = useQueryClient();
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
-
   const [createOpen, setCreateOpen] = useState(false);
-
   const [rolesOpen, setRolesOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["tenantUsers", tenantId, page, pageSize],
-  queryFn: () => getTenantUsersApi(tenantId, page, pageSize),
-  enabled: Number.isFinite(tenantId) && tenantId > 0,
-  placeholderData: keepPreviousData,
+    queryFn: () => getTenantUsersApi(tenantId, page, pageSize),
+    enabled: Number.isFinite(tenantId) && tenantId > 0,
+    placeholderData: keepPreviousData,
   });
 
   const paged = data?.data;
   const users = paged?.items ?? [];
-
   const totalCount = paged?.totalCount ?? 0;
 
   const createMutation = useMutation({
@@ -77,60 +73,101 @@ export default function TenantUsersPage() {
   };
 
   const actionLoading = createMutation.isPending || assignRolesMutation.isPending;
-
-  const title = useMemo(() => `Tenant Users (Tenant #${tenantId})`, [tenantId]);
+  const title = useMemo(() => `Tenant #${tenantId}`, [tenantId]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 animate-fade-in">
+      {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">{title}</h1>
-          <p className="text-slate-600 dark:text-slate-300 mt-1">Manage users and roles for this tenant.</p>
+          <div className="flex items-center gap-2 mb-1">
+            <Link
+              to={routes.tenants}
+              className="flex items-center gap-1 text-xs transition-colors"
+              style={{ color: "var(--color-text-tertiary)" }}
+            >
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M8 10L4 6l4-4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+              Tenants
+            </Link>
+            <span style={{ color: "var(--color-border-strong)" }}>/</span>
+            <span className="text-xs font-medium" style={{ color: "var(--color-text-secondary)" }}>
+              {title}
+            </span>
+          </div>
+          <h1
+            className="text-xl font-bold tracking-tight"
+            style={{ color: "var(--color-text-primary)", letterSpacing: "-0.02em" }}
+          >
+            Users
+          </h1>
+          <p className="text-sm mt-1" style={{ color: "var(--color-text-tertiary)" }}>
+            Manage users and roles for {title}.
+          </p>
         </div>
-
-        <div className="flex items-center gap-2">
-          <Link to={routes.tenants} className="text-sm text-blue-700 hover:underline dark:text-blue-300">
-            ← Back to Tenants
-          </Link>
-          <Button onClick={() => setCreateOpen(true)} disabled={actionLoading}>
-            Create User
-          </Button>
-        </div>
+        <Button onClick={() => setCreateOpen(true)} disabled={actionLoading}>
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+            <path d="M6.5 1.5v10M1.5 6.5h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+          </svg>
+          New User
+        </Button>
       </div>
 
-      <div className="bg-white rounded-2xl shadow border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
-        <div className="p-5 space-y-4">
-          {/* Table */}
+      {/* Table card */}
+      <div className="kayas-card">
+        <div className="px-2 py-2">
           {isLoading ? (
-            <div className="text-slate-600 dark:text-slate-300 text-sm">Loading users…</div>
+            <div className="text-sm p-4" style={{ color: "var(--color-text-tertiary)" }}>
+              Loading users…
+            </div>
           ) : users.length === 0 ? (
-            <div className="text-slate-600 dark:text-slate-300 text-sm">No users found.</div>
+            <div className="flex flex-col items-center py-12 text-center">
+              <div
+                className="w-12 h-12 rounded-xl flex items-center justify-center mb-3"
+                style={{ background: "var(--color-surface-subtle)", border: "1px solid var(--color-border)" }}
+              >
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" style={{ color: "var(--color-text-tertiary)" }}>
+                  <circle cx="10" cy="7" r="3" stroke="currentColor" strokeWidth="1.3"/>
+                  <path d="M4 17c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/>
+                </svg>
+              </div>
+              <div className="text-sm font-medium" style={{ color: "var(--color-text-secondary)" }}>No users yet</div>
+              <div className="text-xs mt-1" style={{ color: "var(--color-text-tertiary)" }}>Create the first user for this tenant.</div>
+            </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="kayas-table">
                 <thead>
-                  <tr className="text-left text-slate-500 dark:text-slate-400">
-                    <th className="py-2">Name</th>
-                    <th className="py-2">Email</th>
-                    <th className="py-2">Created</th>
-                    <th className="py-2 text-right">Actions</th>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Created</th>
+                    <th style={{ textAlign: "right" }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {users.map((u) => (
-                    <tr key={u.id} className="border-t border-slate-100 dark:border-slate-800">
-                      <td className="py-2 font-medium text-slate-800 dark:text-slate-100">
+                    <tr key={u.id}>
+                      <td className="font-medium" style={{ color: "var(--color-text-primary)" }}>
                         {u.name} {u.surname}
                       </td>
-                      <td className="py-2 text-slate-700 dark:text-slate-200">{u.email}</td>
-                      <td className="py-2 text-slate-600 dark:text-slate-300">{formatDate(u.createdAt)}</td>
-                      <td className="py-2">
+                      <td style={{ color: "var(--color-text-secondary)" }}>
+                        {u.email}
+                      </td>
+                      <td style={{ color: "var(--color-text-tertiary)" }}>
+                        {formatDate(u.createdAt)}
+                      </td>
+                      <td>
                         <div className="flex justify-end">
                           <Button
                             variant="secondary"
                             onClick={() => openRoles(u)}
                             disabled={actionLoading}
                           >
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                              <path d="M1 10l2.5-2.5M7 2l3 3-5.5 5.5L1 10l.5-3.5L7 2z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+                            </svg>
                             Assign Roles
                           </Button>
                         </div>
@@ -143,17 +180,21 @@ export default function TenantUsersPage() {
           )}
 
           {/* Pagination */}
-          <Pagination
-            currentPage={paged?.page ?? page}
-            totalPages={paged?.totalPages ?? 1}
-            totalCount={totalCount}
-            pageSize={paged?.pageSize ?? pageSize}
-            onPageChange={(p) => setPage(p)}
-            onPageSizeChange={(s) => {
-              setPageSize(s);
-              setPage(1);
-            }}
-          />
+          {users.length > 0 && (
+            <div className="px-3">
+              <Pagination
+                currentPage={paged?.page ?? page}
+                totalPages={paged?.totalPages ?? 1}
+                totalCount={totalCount}
+                pageSize={paged?.pageSize ?? pageSize}
+                onPageChange={(p) => setPage(p)}
+                onPageSizeChange={(s) => {
+                  setPageSize(s);
+                  setPage(1);
+                }}
+              />
+            </div>
+          )}
         </div>
       </div>
 
@@ -169,13 +210,12 @@ export default function TenantUsersPage() {
       />
 
       <AssignRolesModal
-  isOpen={rolesOpen}
-  onClose={() => setRolesOpen(false)}
-  tenantId={tenantId}
-  userId={selectedUser?.id ?? ""}
-  userEmail={selectedUser?.email ?? ""}
-/>
-
+        isOpen={rolesOpen}
+        onClose={() => setRolesOpen(false)}
+        tenantId={tenantId}
+        userId={selectedUser?.id ?? ""}
+        userEmail={selectedUser?.email ?? ""}
+      />
     </div>
   );
 }

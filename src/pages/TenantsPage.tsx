@@ -65,83 +65,115 @@ export default function TenantsPage() {
     onError: (err) => toast.error(getErrorMessage(err)),
   });
 
-  const actionLoading = createMutation.isPending || enableMutation.isPending || disableMutation.isPending;
+  const actionLoading =
+    createMutation.isPending || enableMutation.isPending || disableMutation.isPending;
 
-  const sortedTenants = useMemo(() => {
-    return [...tenants].sort((a, b) => a.id - b.id);
-  }, [tenants]);
+  const sortedTenants = useMemo(
+    () => [...tenants].sort((a, b) => a.id - b.id),
+    [tenants]
+  );
 
-  const viewUsers = (tenantId: number) => {
-    navigate(routes.tenantUsers(tenantId));
-  };
+  const viewUsers = (tenantId: number) => navigate(routes.tenantUsers(tenantId));
 
   const toggleStatus = async (t: Tenant) => {
     const ok = window.confirm(
-      t.isActive
-        ? `Disable tenant "${t.name}"?`
-        : `Enable tenant "${t.name}"?`
+      t.isActive ? `Disable tenant "${t.name}"?` : `Enable tenant "${t.name}"?`
     );
     if (!ok) return;
-
     if (t.isActive) disableMutation.mutate(t.id);
     else enableMutation.mutate(t.id);
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 animate-fade-in">
+      {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">Tenants</h1>
-          <p className="text-slate-600 dark:text-slate-300 mt-1">Manage tenants and access users.</p>
+          <h1
+            className="text-xl font-bold tracking-tight"
+            style={{ color: "var(--color-text-primary)", letterSpacing: "-0.02em" }}
+          >
+            Tenants
+          </h1>
+          <p className="text-sm mt-1" style={{ color: "var(--color-text-tertiary)" }}>
+            Manage tenants and access their users.
+          </p>
         </div>
-
         <Button onClick={() => setCreateOpen(true)} disabled={actionLoading}>
-          Create Tenant
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+            <path d="M6.5 1.5v10M1.5 6.5h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+          </svg>
+          New Tenant
         </Button>
       </div>
 
-      <div className="bg-white rounded-2xl shadow border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
-        <div className="p-5">
+      {/* Table card */}
+      <div className="kayas-card">
+        <div className="px-2 py-2">
           {isLoading ? (
-            <div className="text-slate-600 dark:text-slate-300 text-sm">Loading tenants…</div>
+            <div className="text-sm p-4" style={{ color: "var(--color-text-tertiary)" }}>
+              Loading tenants…
+            </div>
           ) : sortedTenants.length === 0 ? (
-            <div className="text-slate-600 dark:text-slate-300 text-sm">No tenants found.</div>
+            <div className="flex flex-col items-center py-12 text-center">
+              <div
+                className="w-12 h-12 rounded-xl flex items-center justify-center mb-3"
+                style={{ background: "var(--color-surface-subtle)", border: "1px solid var(--color-border)" }}
+              >
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" style={{ color: "var(--color-text-tertiary)" }}>
+                  <path d="M3 18V8.5L10 3l7 5.5V18" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+                  <rect x="7.5" y="12" width="5" height="6" rx="1" stroke="currentColor" strokeWidth="1.3"/>
+                </svg>
+              </div>
+              <div className="text-sm font-medium" style={{ color: "var(--color-text-secondary)" }}>No tenants yet</div>
+              <div className="text-xs mt-1" style={{ color: "var(--color-text-tertiary)" }}>Create your first tenant to get started.</div>
+            </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="kayas-table">
                 <thead>
-                  <tr className="text-left text-slate-500 dark:text-slate-400">
-                    <th className="py-2">ID</th>
-                    <th className="py-2">Name</th>
-                    <th className="py-2">Status</th>
-                    <th className="py-2">Created</th>
-                    <th className="py-2 text-right">Actions</th>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th style={{ textAlign: "right" }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {sortedTenants.map((t) => (
-                    <tr key={t.id} className="border-t border-slate-100 dark:border-slate-800">
-                      <td className="py-2">{t.id}</td>
-                      <td className="py-2 font-medium text-slate-800 dark:text-slate-100">{t.name}</td>
-                      <td className="py-2">
+                    <tr key={t.id}>
+                      <td
+                        style={{ color: "var(--color-text-tertiary)", fontFamily: "monospace", fontSize: 12 }}
+                      >
+                        #{t.id}
+                      </td>
+                      <td className="font-medium" style={{ color: "var(--color-text-primary)" }}>
+                        {t.name}
+                      </td>
+                      <td>
                         {t.isActive ? (
                           <Badge variant="success">Active</Badge>
                         ) : (
                           <Badge variant="danger">Inactive</Badge>
                         )}
                       </td>
-                      <td className="py-2 text-slate-600 dark:text-slate-300">{formatDate(t.createdAt)}</td>
-
-                      <td className="py-2">
+                      <td style={{ color: "var(--color-text-tertiary)" }}>
+                        {formatDate(t.createdAt)}
+                      </td>
+                      <td>
                         <div className="flex justify-end gap-2">
                           <Button
                             variant="secondary"
                             onClick={() => viewUsers(t.id)}
                             disabled={actionLoading}
                           >
-                            View Users
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                              <circle cx="6" cy="4" r="2" stroke="currentColor" strokeWidth="1.2"/>
+                              <path d="M2 10c0-2.2 1.8-4 4-4s4 1.8 4 4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
+                            </svg>
+                            Users
                           </Button>
-
                           <Button
                             variant={t.isActive ? "danger" : "primary"}
                             onClick={() => toggleStatus(t)}

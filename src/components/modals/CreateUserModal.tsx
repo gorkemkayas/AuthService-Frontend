@@ -53,67 +53,81 @@ export default function CreateUserModal({
       <form onSubmit={handleSubmit(submit)} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Name <span className="text-red-500">*</span>
+            <label className="kayas-label">
+              First Name <span style={{ color: "var(--color-danger)" }}>*</span>
             </label>
             <input
-              className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-500 ${
-                errors.name ? "border-red-400" : "border-slate-300"
-              }`}
+              className={`kayas-input${errors.name ? " error" : ""}`}
+              placeholder="John"
               {...register("name")}
             />
-            {errors.name && <p className="text-sm text-red-600 mt-1">{errors.name.message}</p>}
+            {errors.name && (
+              <p className="text-xs mt-1.5" style={{ color: "var(--color-danger)" }}>
+                {errors.name.message}
+              </p>
+            )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Surname <span className="text-red-500">*</span>
+            <label className="kayas-label">
+              Last Name <span style={{ color: "var(--color-danger)" }}>*</span>
             </label>
             <input
-              className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-500 ${
-                errors.surname ? "border-red-400" : "border-slate-300"
-              }`}
+              className={`kayas-input${errors.surname ? " error" : ""}`}
+              placeholder="Doe"
               {...register("surname")}
             />
-            {errors.surname && <p className="text-sm text-red-600 mt-1">{errors.surname.message}</p>}
+            {errors.surname && (
+              <p className="text-xs mt-1.5" style={{ color: "var(--color-danger)" }}>
+                {errors.surname.message}
+              </p>
+            )}
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-            Email <span className="text-red-500">*</span>
+          <label className="kayas-label">
+            Email <span style={{ color: "var(--color-danger)" }}>*</span>
           </label>
           <input
-            className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-500 ${
-              errors.email ? "border-red-400" : "border-slate-300"
-            }`}
+            type="email"
+            className={`kayas-input${errors.email ? " error" : ""}`}
+            placeholder="john@example.com"
             {...register("email")}
           />
-          {errors.email && <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>}
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-            Password <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="password"
-            className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-500 ${
-              errors.password ? "border-red-400" : "border-slate-300"
-            }`}
-            {...register("password")}
-          />
-          {errors.password && (
-            <p className="text-sm text-red-600 mt-1">{errors.password.message}</p>
+          {errors.email && (
+            <p className="text-xs mt-1.5" style={{ color: "var(--color-danger)" }}>
+              {errors.email.message}
+            </p>
           )}
         </div>
 
-        <div className="flex justify-end gap-2 pt-2">
+        <div>
+          <label className="kayas-label">
+            Password <span style={{ color: "var(--color-danger)" }}>*</span>
+          </label>
+          <input
+            type="password"
+            className={`kayas-input${errors.password ? " error" : ""}`}
+            placeholder="Min. 5 characters"
+            {...register("password")}
+          />
+          {errors.password && (
+            <p className="text-xs mt-1.5" style={{ color: "var(--color-danger)" }}>
+              {errors.password.message}
+            </p>
+          )}
+        </div>
+
+        <div
+          className="flex justify-end gap-2"
+          style={{ borderTop: "1px solid var(--color-border)", paddingTop: 16 }}
+        >
           <Button type="button" variant="secondary" onClick={close} disabled={loading}>
             Cancel
           </Button>
           <Button type="submit" loading={loading}>
-            Create
+            Create User
           </Button>
         </div>
       </form>

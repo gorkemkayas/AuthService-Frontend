@@ -34,29 +34,21 @@ export default function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-    },
+    defaultValues: { email: "", password: "" },
   });
 
-  const { mutateAsync, isPending } = useMutation({
-    mutationFn: loginApi,
-  });
+  const { mutateAsync, isPending } = useMutation({ mutationFn: loginApi });
 
   const onSubmit = async (values: LoginFormValues) => {
     try {
       const res = await mutateAsync(values);
-
       if (!res.success) {
         toast.error(res.message || "Login failed.");
         return;
       }
-
       const { token, refreshToken } = res.data;
       authLogin(token, refreshToken);
-
-      toast.success("Login successful.");
+      toast.success("Welcome back!");
       navigate(fromPath, { replace: true });
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -66,76 +58,131 @@ export default function LoginPage() {
   const loading = isPending || isSubmitting;
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow p-6 dark:bg-slate-900">
-        <div className="mb-6">
-          <h1 className="text-2xl font-semibold">Login</h1>
-          <p className="text-slate-600 dark:text-slate-300 mt-1">
-            Sign in to manage tenants and users.
+    <div className="login-bg">
+      <div
+        className="w-full animate-fade-in"
+        style={{ maxWidth: 400, padding: "0 16px" }}
+      >
+        {/* Brand header */}
+        <div className="text-center mb-8">
+          <div
+            className="inline-flex items-center justify-center w-11 h-11 rounded-xl mb-4"
+            style={{ background: "#0a0a0a" }}
+          >
+            <span style={{ color: "#fff", fontSize: 18, fontWeight: 700 }}>K</span>
+          </div>
+          <h1
+            className="text-[22px] font-bold tracking-tight"
+            style={{ color: "var(--color-text-primary)", letterSpacing: "-0.02em" }}
+          >
+            KAYAS Admin
+          </h1>
+          <p
+            className="mt-1.5 text-sm"
+            style={{ color: "var(--color-text-tertiary)" }}
+          >
+            Sign in to your management panel
           </p>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          {/* Email */}
-          <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Email <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="email"
-              placeholder="default@kayas.dev"
-              className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-500 ${
-                errors.email ? "border-red-400" : "border-slate-300"
-              }`}
-              {...register("email")}
-            />
-            {errors.email && (
-              <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>
-            )}
-          </div>
+        {/* Card */}
+        <div
+          className="kayas-card"
+          style={{ padding: "28px 28px 24px" }}
+        >
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            {/* Email */}
+            <div>
+              <label className="kayas-label">
+                Email address
+              </label>
+              <input
+                type="email"
+                placeholder="default@kayas.dev"
+                className={`kayas-input${errors.email ? " error" : ""}`}
+                {...register("email")}
+              />
+              {errors.email && (
+                <p className="text-xs mt-1.5" style={{ color: "var(--color-danger)" }}>
+                  {errors.email.message}
+                </p>
+              )}
+            </div>
 
-          {/* Password */}
-          <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Password <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="password"
-              placeholder="•••••"
-              className={`mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-500 ${
-                errors.password ? "border-red-400" : "border-slate-300"
-              }`}
-              {...register("password")}
-            />
-            {errors.password && (
-              <p className="text-sm text-red-600 mt-1">
-                {errors.password.message}
-              </p>
-            )}
-          </div>
+            {/* Password */}
+            <div>
+              <label className="kayas-label">
+                Password
+              </label>
+              <input
+                type="password"
+                placeholder="••••••••"
+                className={`kayas-input${errors.password ? " error" : ""}`}
+                {...register("password")}
+              />
+              {errors.password && (
+                <p className="text-xs mt-1.5" style={{ color: "var(--color-danger)" }}>
+                  {errors.password.message}
+                </p>
+              )}
+            </div>
 
-          {/* Submit */}
-          <button
-            type="submit"
-            disabled={loading}
-            className={`w-full rounded-xl px-4 py-2 font-medium text-white transition ${
-              loading ? "bg-slate-400" : "bg-blue-600 hover:bg-blue-700"
-            }`}
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="kayas-btn kayas-btn-primary w-full mt-2"
+              style={{ padding: "10px 14px", fontSize: 14 }}
+            >
+              {loading ? (
+                <span className="flex items-center justify-center gap-2">
+                  <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                  </svg>
+                  Signing in…
+                </span>
+              ) : (
+                "Sign in"
+              )}
+            </button>
+          </form>
+        </div>
+
+        {/* Test credentials */}
+        <div
+          className="mt-4 rounded-xl p-4"
+          style={{
+            background: "rgb(0 0 0 / 0.03)",
+            border: "1px solid var(--color-border)",
+          }}
+        >
+          <div
+            className="flex items-center gap-1.5 mb-2"
           >
-            {loading ? "Signing in..." : "Login"}
-          </button>
-
-          {/* Test creds helper */}
-          <div className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300">
-            <div className="font-medium text-slate-700 dark:text-slate-200 mb-1">Test</div>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style={{ color: "var(--color-text-tertiary)" }}>
+              <circle cx="6" cy="6" r="5" stroke="currentColor" strokeWidth="1.2"/>
+              <path d="M6 5.5v3M6 4h.01" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
+            </svg>
+            <span className="text-xs font-medium" style={{ color: "var(--color-text-tertiary)" }}>
+              Test credentials
+            </span>
+          </div>
+          <div className="text-xs space-y-1" style={{ color: "var(--color-text-secondary)" }}>
             <div>
-              Email: <span className="font-mono">default@kayas.dev</span>
+              <span style={{ color: "var(--color-text-tertiary)" }}>Email: </span>
+              <code style={{ fontFamily: "monospace", background: "rgb(0 0 0 / 0.05)", padding: "1px 5px", borderRadius: 4 }}>
+                default@kayas.dev
+              </code>
             </div>
             <div>
-              Password: <span className="font-mono">Admin123!</span> (backend seed)
+              <span style={{ color: "var(--color-text-tertiary)" }}>Password: </span>
+              <code style={{ fontFamily: "monospace", background: "rgb(0 0 0 / 0.05)", padding: "1px 5px", borderRadius: 4 }}>
+                ChangeMe!12345
+              </code>
             </div>
           </div>
-        </form>
+        </div>
       </div>
     </div>
   );

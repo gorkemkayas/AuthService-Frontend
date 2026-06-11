@@ -11,17 +11,36 @@ function StatCard({
   title,
   value,
   subtitle,
+  icon,
 }: {
   title: string;
   value: string | number;
   subtitle?: string;
+  icon: React.ReactNode;
 }) {
   return (
-    <div className="bg-white rounded-2xl shadow p-5 border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
-      <div className="text-sm text-slate-500 dark:text-slate-400">{title}</div>
-      <div className="mt-2 text-2xl font-semibold">{value}</div>
+    <div className="stat-card">
+      <div className="flex items-start justify-between mb-3">
+        <div
+          className="w-9 h-9 rounded-lg flex items-center justify-center"
+          style={{ background: "var(--color-surface-subtle)", border: "1px solid var(--color-border)" }}
+        >
+          {icon}
+        </div>
+      </div>
+      <div
+        className="text-2xl font-bold tracking-tight"
+        style={{ color: "var(--color-text-primary)", letterSpacing: "-0.02em" }}
+      >
+        {value}
+      </div>
+      <div className="text-sm font-medium mt-1" style={{ color: "var(--color-text-primary)" }}>
+        {title}
+      </div>
       {subtitle && (
-        <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">{subtitle}</div>
+        <div className="text-xs mt-0.5" style={{ color: "var(--color-text-tertiary)" }}>
+          {subtitle}
+        </div>
       )}
     </div>
   );
@@ -34,7 +53,6 @@ export default function DashboardPage() {
   });
 
   const tenants = data?.data ?? [];
-
   const totalTenants = tenants.length;
   const activeTenants = tenants.filter((t) => t.isActive).length;
   const inactiveTenants = totalTenants - activeTenants;
@@ -43,90 +61,127 @@ export default function DashboardPage() {
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
     .slice(0, 5);
 
-  // hata varsa toast bas (1 kere)
   if (isError) {
-    // React render içinde spam olmasın diye basit guard:
-    // (istersen useEffect ile de yaparız; şimdilik hızlı)
     toast.error(getErrorMessage(error));
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
+      {/* Page header */}
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">Dashboard</h1>
-          <p className="text-slate-600 dark:text-slate-300 mt-1">
-            Overview of tenants and recent activity.
+          <h1
+            className="text-xl font-bold tracking-tight"
+            style={{ color: "var(--color-text-primary)", letterSpacing: "-0.02em" }}
+          >
+            Dashboard
+          </h1>
+          <p className="text-sm mt-1" style={{ color: "var(--color-text-tertiary)" }}>
+            Overview of your tenants and system activity.
           </p>
         </div>
 
         <Link
           to={routes.tenants}
-          className="inline-flex items-center px-4 py-2 rounded-xl bg-slate-900 text-white text-sm hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600"
+          className="kayas-btn kayas-btn-secondary text-xs"
         >
-          View All Tenants
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+            <path d="M2 6.5h9M7.5 3l3.5 3.5L7.5 10" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+          View Tenants
         </Link>
       </div>
 
-      {/* Stats */}
+      {/* Stats grid */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard
           title="Total Tenants"
-          value={isLoading ? "…" : totalTenants}
+          value={isLoading ? "—" : totalTenants}
           subtitle="All tenants in the system"
+          icon={
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ color: "var(--color-text-secondary)" }}>
+              <rect x="1.5" y="1.5" width="5" height="5" rx="1.5" stroke="currentColor" strokeWidth="1.3"/>
+              <rect x="9.5" y="1.5" width="5" height="5" rx="1.5" stroke="currentColor" strokeWidth="1.3"/>
+              <rect x="1.5" y="9.5" width="5" height="5" rx="1.5" stroke="currentColor" strokeWidth="1.3"/>
+              <rect x="9.5" y="9.5" width="5" height="5" rx="1.5" stroke="currentColor" strokeWidth="1.3"/>
+            </svg>
+          }
         />
         <StatCard
           title="Active Tenants"
-          value={isLoading ? "…" : activeTenants}
+          value={isLoading ? "—" : activeTenants}
+          subtitle="Currently enabled"
+          icon={
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ color: "var(--color-success)" }}>
+              <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.3"/>
+              <path d="M5 8l2 2 4-4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          }
         />
         <StatCard
           title="Inactive Tenants"
-          value={isLoading ? "…" : inactiveTenants}
+          value={isLoading ? "—" : inactiveTenants}
+          subtitle="Currently disabled"
+          icon={
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ color: "var(--color-danger)" }}>
+              <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.3"/>
+              <path d="M6 6l4 4M10 6l-4 4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/>
+            </svg>
+          }
         />
       </div>
 
       {/* Recent tenants */}
-      <div className="bg-white rounded-2xl shadow border border-slate-100 dark:bg-slate-900 dark:border-slate-800">
-        <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      <div className="kayas-card">
+        <div
+          className="flex items-center justify-between px-5 py-4"
+          style={{ borderBottom: "1px solid var(--color-border)" }}
+        >
           <div>
-            <div className="font-semibold">Recent Tenants</div>
-            <div className="text-sm text-slate-500 dark:text-slate-400">Last 5 created tenants</div>
+            <div className="font-semibold text-sm" style={{ color: "var(--color-text-primary)" }}>
+              Recent Tenants
+            </div>
+            <div className="text-xs mt-0.5" style={{ color: "var(--color-text-tertiary)" }}>
+              Last 5 created tenants
+            </div>
           </div>
         </div>
 
-        <div className="p-5">
+        <div className="px-2 py-2">
           {isLoading ? (
-            <div className="text-slate-600 dark:text-slate-300 text-sm">Loading tenants…</div>
+            <div className="text-sm p-4" style={{ color: "var(--color-text-tertiary)" }}>
+              Loading tenants…
+            </div>
           ) : totalTenants === 0 ? (
-            <div className="text-slate-600 dark:text-slate-300 text-sm">No tenants found.</div>
+            <div className="text-sm p-4" style={{ color: "var(--color-text-tertiary)" }}>
+              No tenants found.
+            </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="kayas-table">
                 <thead>
-                  <tr className="text-left text-slate-500 dark:text-slate-400">
-                    <th className="py-2">ID</th>
-                    <th className="py-2">Name</th>
-                    <th className="py-2">Status</th>
-                    <th className="py-2">Created</th>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Created</th>
                   </tr>
                 </thead>
                 <tbody>
                   {last5Tenants.map((t) => (
-                    <tr key={t.id} className="border-t border-slate-100 dark:border-slate-800">
-                      <td className="py-2">{t.id}</td>
-                      <td className="py-2 font-medium text-slate-800 dark:text-slate-100">{t.name}</td>
-                      <td className="py-2">
-                        <span
-                          className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${
-                            t.isActive
-                              ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200"
-                              : "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200"
-                          }`}
-                        >
+                    <tr key={t.id}>
+                      <td style={{ color: "var(--color-text-tertiary)", fontFamily: "monospace", fontSize: 12 }}>
+                        #{t.id}
+                      </td>
+                      <td className="font-medium" style={{ color: "var(--color-text-primary)" }}>
+                        {t.name}
+                      </td>
+                      <td>
+                        <span className={t.isActive ? "kayas-badge kayas-badge-success" : "kayas-badge kayas-badge-danger"}>
                           {t.isActive ? "Active" : "Inactive"}
                         </span>
                       </td>
-                      <td className="py-2 text-slate-600 dark:text-slate-300">
+                      <td style={{ color: "var(--color-text-tertiary)" }}>
                         {formatDate(t.createdAt)}
                       </td>
                     </tr>
@@ -136,9 +191,8 @@ export default function DashboardPage() {
             </div>
           )}
 
-          {/* Error hint (403 vs vs) */}
           {isError && (
-            <div className="mt-3 text-xs text-red-600 dark:text-red-400">
+            <div className="p-4 text-xs" style={{ color: "var(--color-danger)" }}>
               Failed to load tenants.
             </div>
           )}
