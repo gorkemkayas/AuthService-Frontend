@@ -43,7 +43,6 @@ export default function TenantUsersPage() {
   const paged = data?.data;
   const users = paged?.items ?? [];
 
-  const totalPages = paged?.totalPages ?? 1;
   const totalCount = paged?.totalCount ?? 0;
 
   const createMutation = useMutation({
